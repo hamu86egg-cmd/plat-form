@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>アプリ棚</title>
+<meta name="claude:search" content="個人開発したアプリを一覧にしたダークテーマのギャラリーサイト。キーワード検索、タグ・状態での絞り込み、並べ替え、グリッドとリスト表示の切り替え、月ごとの索引で過去作品を探せる。アプリごとの詳細ページとプロフィールページがあり、Xの紹介投稿にも移動できる。ポートフォリオやアプリストアに近い構成。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="アプリ棚">
+<meta property="og:description" content="Xで公開してきた個人開発アプリをまとめたページです。">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, cool and quiet: a developer's own app store shelf at night
+   IDEA an app store you own — storefront list, product page per app, maker profile
+   PICTURE generated cover art per app; the pinned/latest release drawn large at the top
+   COLOUR ink-black #0b0e13 ground, surfaces #121722, ice blue #6cb8ff accent, status mint/amber/grey with text labels
+   TYPE Space Grotesk 700 for titles and numbers + Noto Sans JP for text
+   LAYOUT header nav; home = intro+featured, sticky search bar, month index + grid; detail = cover left, facts right; phone stacks */
+:root{color-scheme:dark;--bg:#0b0e13;--s1:#121722;--s2:#19202d;--line:#2a3446;--ink:#e8edf5;--sub:#a9b4c6;--acc:#6cb8ff;--acc-ink:#04111f;--live:#4fd1a1;--dev:#f0c75e;--end:#a3acb9;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px;overflow-x:clip}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:1rem/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk","Noto Sans JP",sans-serif;letter-spacing:-.01em;line-height:1.2;margin:0;text-wrap:balance}
+a{color:var(--acc);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+[hidden]{display:none!important}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;font-size:.95rem;text-decoration:none;border:1.5px solid var(--line);background:var(--s2);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--sub)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn svg{width:18px;height:18px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){:root{--line:#6b7891;--sub:#d3dae6}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へスキップ</a>
+
+<style>
+.skip{position:absolute;left:16px;top:-60px;background:var(--acc);color:var(--acc-ink);padding:10px 16px;border-radius:8px;font-weight:700;z-index:50}
+.skip:focus{top:12px}
+.top{border-bottom:1px solid var(--line);background:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 1.15rem "Space Grotesk","Noto Sans JP",sans-serif;margin-right:auto;min-height:44px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--acc),#3d6fd6);display:grid;place-items:center;color:var(--acc-ink);font-style:normal;font-size:.95rem}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{color:var(--sub);text-decoration:none;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:10px;font-weight:500}
+.nav a:hover{color:var(--ink);background:var(--s1)}
+.nav a[aria-current=page]{color:var(--ink);background:var(--s2)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#apps"><i aria-hidden="true">棚</i><span id="siteName">アプリ棚</span></a>
+    <nav class="nav" aria-label="メイン">
+      <a href="#apps" data-nav="apps">アプリ一覧</a>
+      <a href="#about" data-nav="about">プロフィール</a>
+      <a id="navX" href="#" rel="noopener">X<span class="sr">（外部サイト）</span></a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.status{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;padding:2px 10px 2px 8px;border-radius:999px;background:var(--s2);border:1px solid var(--line);white-space:nowrap}
+.status b{width:9px;height:9px;flex:none}
+.st-live{color:var(--live)}.st-live b{background:var(--live);border-radius:50%}
+.st-dev{color:var(--dev)}.st-dev b{background:var(--dev);transform:rotate(45deg)}
+.st-end{color:var(--end)}.st-end b{border:2px solid var(--end)}
+.cov{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--s2)}
+.cov svg,.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font-size:.85rem;cursor:pointer;text-decoration:none}
+.tag:hover{border-color:var(--acc)}
+.msg{padding:14px 16px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);color:var(--sub);font-size:.9rem;margin:0 0 20px}
+.msg strong{color:var(--ink)}
+</style>
+<main id="main" tabindex="-1">
+
+<style>
+.intro{padding-block:clamp(28px,4vw,52px) 28px}
+.intro .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+.intro h1{font-size:clamp(2rem,4.5vw,3.1rem)}
+.intro p{color:var(--sub);margin:14px 0 0;max-width:32em}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
+.stats b{display:block;font:700 clamp(1.8rem,3.4vw,2.3rem)/1.05 "Space Grotesk",sans-serif;color:var(--ink)}
+.stats span{font-size:.85rem;color:var(--sub)}
+.feat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.feat .cov{aspect-ratio:auto;min-height:250px}
+.feat .bd{padding:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.feat .lbl{font-size:.85rem;color:var(--acc);font-weight:700}
+.feat h2{font-size:clamp(1.5rem,2.6vw,2rem)}
+.feat h2 a{color:var(--ink);text-decoration:none}
+.feat h2 a:hover{text-decoration:underline}
+.feat p{margin:0;color:var(--sub)}
+@media(max-width:820px){.intro .wrap{grid-template-columns:1fr}.feat{grid-template-columns:1fr}.feat .cov{aspect-ratio:16/9;min-height:0}}
+</style>
+<section id="v-apps" aria-labelledby="h-apps">
+  <div class="intro"><div class="wrap">
+    <div>
+      <h1 id="h-apps" tabindex="-1">アプリ棚</h1>
+      <p id="bio"></p>
+      <ul class="stats" id="stats"></ul>
+    </div>
+    <article class="feat" id="feat" aria-label="注目のアプリ"></article>
+  </div></div>
+
+<style>
+.tools{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-block:1px solid var(--line);padding-block:10px}
+.row{display:flex;gap:8px;align-items:center}
+.search{flex:1 1 auto;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:0 4px 0 12px;background:var(--s1);min-height:46px}
+.search:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.search input{border:0;background:none;font-size:1rem;padding:10px 0;width:100%;outline:none}
+.search input::-webkit-search-cancel-button{display:none}
+.search kbd{font:500 .8rem "Space Grotesk",sans-serif;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.clr{min-width:40px;min-height:40px;border:0;background:none;color:var(--sub);cursor:pointer;border-radius:8px;font-size:1.2rem}
+.ibtn{flex:none;min-height:46px;min-width:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--s1);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.95rem;font-weight:500;position:relative}
+.ibtn svg{width:20px;height:20px;flex:none}
+.ibtn[aria-expanded=true]{border-color:var(--acc);background:var(--s2)}
+.badge{min-width:20px;height:20px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:.75rem;font-weight:700;display:inline-grid;place-items:center;padding:0 5px}
+.panel{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
+.panel fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.panel legend,.panel label{font-size:.8rem;color:var(--sub);padding:0;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 34px 0 12px;background:var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a9b4c6' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;font-size:1rem;cursor:pointer}
+.chips{position:relative;display:flex;gap:6px;margin:10px 0 0;padding:0 0 2px;border:0;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--s1);cursor:pointer;font-size:.88rem;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.chip[aria-pressed=true]::before{content:"✓"}
+.chip small{opacity:.75}
+.chips .chip:last-child{margin-right:24px}
+@media(max-width:560px){.search kbd,.ibtn .lb{display:none}.ibtn{padding:0}}
+</style>
+  <div class="tools" role="search" aria-label="アプリを探す"><div class="wrap">
+    <div class="row">
+      <label class="search" for="q"><span class="sr">キーワード検索</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="アプリを検索" autocomplete="off" aria-describedby="count"><kbd aria-hidden="true">/</kbd><button class="clr" id="qclr" type="button" aria-label="検索語を消す" hidden>×</button></label>
+      <button class="ibtn" id="ftBtn" type="button" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lb">絞り込み</span><span class="sr" id="ftSr">絞り込みと並べ替え</span><span class="badge" id="ftBadge" hidden></span></button>
+      <button class="ibtn" id="viewBtn" type="button" aria-label="リスト表示に切り替え"></button>
+    </div>
+    <div class="panel" id="panel" hidden>
+      <fieldset><legend>状態</legend><div class="opts" id="stOpts"></div></fieldset>
+      <div><label for="sort">並べ替え</label><br><select id="sort"><option value="new">新しい順</option><option value="old">古い順</option><option value="name">名前順</option></select></div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="タグで絞り込み"></div>
+  </div></div>
+
+<style>
+.shelf{padding-block:24px 56px}
+.shelf .wrap{display:grid;grid-template-columns:170px minmax(0,1fr);gap:32px;align-items:start}
+.months{position:sticky;top:130px}
+.months h2{font-size:.85rem;color:var(--sub);font-weight:500;margin:0 0 8px;font-family:"Noto Sans JP",sans-serif}
+.months ol{position:relative;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.months a{text-decoration:none;color:var(--sub);padding:0 10px;min-height:40px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.months a:hover{background:var(--s1);color:var(--ink)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#count{margin:0;color:var(--sub);font-size:.95rem}
+#count b{color:var(--ink)}
+.group h3{font-size:1.15rem;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+.group h3 span{font:400 .85rem "Noto Sans JP",sans-serif;color:var(--sub)}
+.group+.group{margin-top:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.card{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;}
+.card:focus-within{border-color:var(--acc)}
+.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h4{font-size:1.05rem}
+.card h4 a:hover{text-decoration:underline}
+.card .cov{aspect-ratio:2/1}
+.card h4 a{color:var(--ink);text-decoration:none}
+.card p{margin:0;font-size:.9rem;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--sub)}
+.card .go{position:relative;z-index:2;margin-top:auto;align-self:flex-start}
+.pin{position:absolute;top:10px;left:10px;z-index:2;background:var(--bg);color:var(--ink);font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line)}
+.list .grid{grid-template-columns:1fr;gap:10px}
+.list .card{flex-direction:row;align-items:stretch}
+.list .card .cov{width:150px;flex:none;aspect-ratio:auto}
+.list .card .pin{display:none}
+.list .card .bd{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 16px}
+.list .card h4{flex:1 1 200px}
+.list .card p{flex:1 1 100%;order:3}
+.list .card .go{margin:0}
+.empty{padding:48px 16px;text-align:center;color:var(--sub);border:1.5px dashed var(--line);border-radius:var(--r)}
+.empty p{margin:0 0 14px}
+@media(max-width:900px){.shelf .wrap{grid-template-columns:1fr}.months{position:static}.months ol{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}.months a{flex:none;border:1px solid var(--line);white-space:nowrap;min-height:36px;font-size:.85rem;gap:6px}.months h2{font-size:.78rem;margin-bottom:6px}.months li{flex:none}}
+@media(max-width:560px){.list .card .cov{width:72px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .bd{padding:10px 10px 12px;gap:6px}.card h4{font-size:.95rem}.card p{font-size:.82rem}.card .meta{font-size:.75rem;gap:4px}.card .status{font-size:.72rem;padding:1px 7px 1px 6px}.card .go{align-self:stretch;min-height:40px;font-size:.85rem;padding:0 8px}.pin{font-size:.7rem;top:6px;left:6px;padding:1px 7px}.list .card .bd{padding:10px 12px}.feat .cov{aspect-ratio:5/2}.feat .bd{padding:16px}}
+</style>
+  <div class="shelf"><div class="wrap">
+    <nav class="months" id="months" aria-labelledby="h-months"></nav>
+    <div id="shelfMain">
+      <p class="msg" id="note" hidden></p>
+      <div class="bar"><p id="count" role="status" aria-live="polite"></p><button class="btn" id="reset" type="button" hidden>絞り込みを解除</button></div>
+      <div id="list"></div>
+    </div>
+  </div></div>
+</section>
+
+<style>
+.detail{padding-block:24px 64px}
+.crumb{font-size:.9rem;margin:0 0 18px}
+.crumb ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;color:var(--sub)}
+.crumb li+li::before{content:"/";margin-right:6px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start}
+.dgrid .cov{border-radius:18px;border:1px solid var(--line)}
+.dhead{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.dhead h1{font-size:clamp(2rem,4vw,2.8rem)}
+.lead{font-size:1.1rem;margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 18px;margin:8px 0 0;width:100%;border-top:1px solid var(--line);padding-top:16px}
+.facts dt{color:var(--sub);font-size:.9rem}
+.facts dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.body2{max-width:44em;margin-top:36px}
+.body2 h2{font-size:1.3rem;margin:0 0 10px}
+.body2 p{margin:0 0 1em;white-space:pre-line}
+.pn{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:40px}
+.pn a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);text-decoration:none;color:var(--ink)}
+.pn a:hover{border-color:var(--acc)}
+.pn small{color:var(--sub)}
+.pn .nx{text-align:right}
+.rel{margin-top:44px}
+.rel h2{font-size:1.3rem;margin:0 0 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;z-index:60}
+@media(max-width:820px){.dgrid{grid-template-columns:1fr}}
+</style>
+<section id="v-app" class="detail" hidden><div class="wrap" id="appBody"></div></section>
+
+<style>
+.about{padding-block:clamp(28px,4vw,52px) 64px}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.about h1{font-size:clamp(2rem,4vw,2.8rem);margin-bottom:14px}
+.about h2{font-size:1.25rem;margin:0 0 14px}
+.about p{margin:0 0 1em;white-space:pre-line}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 28px}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 18px 20px}
+.tl li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.tl time{display:block;font-size:.85rem;color:var(--sub)}
+.tl a{font-weight:700}
+.cloud{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+@media(max-width:820px){.agrid{grid-template-columns:1fr}}
+</style>
+<section id="v-about" class="about" hidden><div class="wrap agrid">
+  <div>
+    <h1 id="h-about" tabindex="-1">プロフィール</h1>
+    <p id="aboutText"></p>
+    <div class="links" id="links"></div>
+    <h2>よく使うタグ</h2>
+    <div class="cloud" id="cloud"></div>
+  </div>
+  <div>
+    <h2>リリース履歴</h2>
+    <ol class="tl" id="tl"></ol>
+  </div>
+</div></section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:.9rem;padding-block:24px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+footer a{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<footer><div class="wrap"><span id="foot"></span><a href="#main" id="toTop">ページの先頭へ戻る</a></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+{
+/* ================= 設定（ここだけ編集すればOK） =================
+   sheetCsvUrl: Googleスプレッドシートを「ウェブに公開 → CSV」にしたURLを入れると、そこから読み込みます。
+   空のときは下の SAMPLE_APPS を表示します。 */
+const CONFIG = {
+  siteName: "アプリ棚",
+  owner: "アプリ棚",
+  bio: "Xで公開してきた個人開発アプリをまとめています。気になるものから触ってみてください。",
+  about: "個人でWebアプリやゲームを作っています。\n思いついたものを小さく作って、Xで公開するのが日課です。感想やリクエストはXのリプライかDMでどうぞ。",
+  x: "https://x.com/Hamu_egg_86",
+  links: [],               /* 例: [{label:"GitHub", url:"https://github.com/..."}] */
+  sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSrdf4p-R_1bsAZ7BtY6P651ile8SdJFdseWl9G7bstSZdp4MVRIo7NdxHXrbWma1MwZ6sAwSG0S0eP/pub?gid=752487026&single=true&output=csv"
+};
+/* スプレッドシートの1行目（見出し）:
+   ID, アプリ名, 説明, 詳細, アプリURL, X投稿URL, 公開日, タグ, 状態, 使用技術, 対応環境, 画像URL, ピン留め, アイコンURL, 色
+   タグ・使用技術・対応環境は「,」か「、」区切り。状態は 公開中/開発中/公開終了。ピン留めは「はい」で最上部に表示。
+   画像URLはカード全体の背景画像、アイコンURLはカード左の角丸アイコンに入る正方形の画像（どちらも空欄可）。
+   色はカードの背景色。カラーコード（#6b4c93 など）か、青・緑・紫・ピンク・水色・黄・グレー・黄緑・赤・オレンジ。空欄なら自動。 */
+const SAMPLE_APPS = [
+  {id:"diary", title:"ひとこと日記", desc:"1日1行だけ書ける日記。カレンダーで振り返れて、続いた日数が表示される。", detail:"長い日記は続かない人向けに、1日1行だけに絞った日記アプリです。\n書いた日はカレンダーに色が付き、連続記録が一目で分かります。データは端末内に保存されます。", url:"https://example.com/diary", post:"https://x.com/", date:"2026-12-05", tags:["ツール","習慣"], status:"公開中", tech:["HTML","JavaScript"], platform:["Web","スマホ対応"]},
+  {id:"pomo", title:"ポモドーロ森", desc:"25分集中するたびに木が1本育つタイマー。休憩中は森を眺められる。", detail:"集中した時間が森として残るポモドーロタイマーです。\n通知音は3種類から選べます。", url:"https://example.com/pomo", post:"https://x.com/", date:"2026-11-28", tags:["ツール","集中"], status:"公開中", tech:["React"], platform:["Web"], pinned:true},
+  {id:"break99", title:"ブロック崩し九十九", desc:"99面のステージを収録したブロック崩し。スマホは指でパドルを動かせる。", detail:"", url:"https://example.com/break", post:"https://x.com/", date:"2026-11-14", tags:["ゲーム"], status:"公開中", tech:["Canvas"], platform:["Web","スマホ対応"]},
+  {id:"split", title:"割り勘メーカー", desc:"人数と金額を入れると端数の振り分けまで出す割り勘計算。結果をコピーして送れる。", detail:"", url:"https://example.com/split", post:"https://x.com/", date:"2026-11-02", tags:["ツール","計算"], status:"公開中", tech:["HTML","JavaScript"], platform:["Web"]},
+  {id:"menu", title:"今日の献立ルーレット", desc:"冷蔵庫にある食材を選ぶと献立を3つ提案するルーレット。", detail:"", url:"https://example.com/menu", post:"https://x.com/", date:"2026-10-20", tags:["生活"], status:"開発中", tech:["Vue"], platform:["Web"]},
+  {id:"typing", title:"漢字タイピング", desc:"四字熟語を打って得点を競うタイピングゲーム。ランキングは端末内に保存。", detail:"", url:"https://example.com/typing", post:"https://x.com/", date:"2026-10-09", tags:["ゲーム","学習"], status:"公開中", tech:["JavaScript"], platform:["Web","PC推奨"]},
+  {id:"tsundoku", title:"積読カウンター", desc:"買った本と読んだ本を記録し、積読の山を高さで表示する読書管理。", detail:"", url:"https://example.com/books", post:"https://x.com/", date:"2026-09-21", tags:["習慣","生活"], status:"公開終了", tech:["Svelte"], platform:["Web"]},
+  {id:"palette", title:"色見本ジェネレーター", desc:"1色選ぶと相性のいい配色を5パターン作る。カラーコードをワンクリックでコピー。", detail:"", url:"https://example.com/color", post:"https://x.com/", date:"2026-09-03", tags:["ツール","デザイン"], status:"公開中", tech:["TypeScript"], platform:["Web"]}
+];
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const parseDate = d => { const [y,m,dd] = String(d || "").split(/[-/.]/).map(Number); return y ? new Date(y, (m||1)-1, dd||1) : new Date(0); };
+const fmt = d => { const t = parseDate(d); return t.getTime() ? `${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日` : "日付なし"; };
+const iso = d => { const t = parseDate(d); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
+const ym = d => iso(d).slice(0,7);
+const ymLabel = k => { const [y,m] = k.split("-"); return `${y}年${Number(m)}月`; };
+const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const list = v => Array.isArray(v) ? v.filter(Boolean) : String(v || "").split(/[,、]/).map(s => s.trim()).filter(Boolean);
+const PAL = [["#1e3a8a","#6cb8ff"],["#134e4a","#4fd1a1"],["#3b1f6e","#a58bff"],["#5a1f3a","#ff7aa8"],["#0f3d52","#5ad1f0"],["#4a3410","#f0c75e"],["#1f2a44","#8fa8d8"],["#283b16","#a6d96a"]];
+const COLOR_NAMES = {"青":["#1e3a8a","#6cb8ff"],"緑":["#134e4a","#4fd1a1"],"紫":["#3b1f6e","#a58bff"],"ピンク":["#5a1f3a","#ff7aa8"],"水色":["#0f3d52","#5ad1f0"],"黄":["#4a3410","#f0c75e"],"黄色":["#4a3410","#f0c75e"],"グレー":["#1f2a44","#8fa8d8"],"灰":["#1f2a44","#8fa8d8"],"黄緑":["#283b16","#a6d96a"],"赤":["#5a1a1a","#ff6b6b"],"オレンジ":["#5a2e10","#ff9f43"]};
+function pickColor(v){
+  v = String(v || "").trim(); if (!v) return null;
+  if (COLOR_NAMES[v]) return COLOR_NAMES[v];
+  let m = v.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i); if (!m) return null;
+  let h = m[1]; if (h.length === 3) h = h.replace(/./g, c => c + c);
+  const n = parseInt(h, 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  const dk = x => Math.round(x * .35).toString(16).padStart(2, "0");
+  return ["#" + dk(r) + dk(g) + dk(b), "#" + h.toLowerCase()];
+}
+const STATUS = {"公開中":"live","開発中":"dev","公開終了":"end"};
+const icon = {ext:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`, x:`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.2 2H21l-6.5 7.4L22 22h-6.8l-4.7-6.2L5 22H2.2l7-8L2 2h7l4.3 5.7L18.2 2Zm-1.2 18h1.6L7.1 3.9H5.4L17 20Z"/></svg>`, link:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`};
+const EXT = `<span class="sr">（新しいタブで開きます）</span>`;
+
+function normalize(a){
+  const title = String(a.title || "").trim();
+  let id = String(a.id || "").trim().toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");
+  if (!id) id = "a" + hash(title).toString(36);
+  return {id, title, desc:String(a.desc||"").trim(), detail:String(a.detail||"").trim(), url:safeUrl(a.url), post:safeUrl(a.post), image:safeUrl(a.image), color:pickColor(a.color), icon:/^data:image\/(png|jpeg|webp);base64,/.test(String(a.icon||"")) ? String(a.icon) : safeUrl(a.icon), date:a.date ? iso(a.date) : "", tags:list(a.tags), tech:list(a.tech), platform:list(a.platform), status:STATUS[String(a.status||"").trim()] ? String(a.status).trim() : "公開中", pinned:a.pinned === true || /^(はい|yes|true|1|○|◯)$/i.test(String(a.pinned||"").trim())};
+}
+
+function parseCSV(t){
+  const rows = []; let r = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { r.push(f); f = ""; }
+    else if (c === "\n") { r.push(f); rows.push(r); r = []; f = ""; }
+    else if (c !== "\r") f += c;
+  }
+  if (f || r.length) { r.push(f); rows.push(r); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+const COLS = {"id":"id","アプリ名":"title","名前":"title","title":"title","説明":"desc","desc":"desc","詳細":"detail","detail":"detail","アプリurl":"url","url":"url","x投稿url":"post","post":"post","公開日":"date","date":"date","タグ":"tags","tags":"tags","状態":"status","status":"status","使用技術":"tech","tech":"tech","対応環境":"platform","platform":"platform","画像url":"image","image":"image","アイコンurl":"icon","icon":"icon","色":"color","color":"color","ピン留め":"pinned","pinned":"pinned"};
+function fromCSV(text){
+  const [head, ...rows] = parseCSV(text);
+  const keys = head.map(h => COLS[h.trim().toLowerCase()] || null);
+  return rows.map(r => { const o = {}; keys.forEach((k,i) => { if (k) o[k] = r[i] ?? ""; }); return o; }).filter(o => o.title);
+}
+
+function cover(a, big){
+  if (a.image) return art(a, big) + `<img src="${esc(a.image)}" alt="" loading="lazy" onerror="this.remove()">`;
+  return art(a, big);
+}
+function art(a){
+  const h = hash(a.title), [c1,c2] = a.color || PAL[h % PAL.length], k = h % 3, ch = esc([...a.title][0] || "?"), g = "g" + h;
+  const deco = k === 0 ? `<circle cx="262" cy="34" r="96" fill="${c2}" opacity=".35"/><circle cx="300" cy="160" r="58" fill="#000" opacity=".25"/>`
+    : k === 1 ? `<rect x="196" y="-34" width="150" height="150" rx="30" transform="rotate(18 270 40)" fill="${c2}" opacity=".35"/><rect x="236" y="104" width="108" height="108" rx="24" transform="rotate(-12 290 158)" fill="#000" opacity=".25"/>`
+    : `<path d="M170 180 L320 14 L320 180Z" fill="${c2}" opacity=".32"/><path d="M236 180 L320 88 L320 180Z" fill="#000" opacity=".25"/>`;
+  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#0b0e13"/></linearGradient></defs><rect width="320" height="180" fill="url(#${g})"/>${deco}<rect x="30" y="50" width="84" height="84" rx="22" fill="#000" opacity=".3" transform="translate(4 6)"/><rect x="30" y="50" width="84" height="84" rx="22" fill="${c2}"/><rect x="30" y="50" width="84" height="84" rx="22" fill="none" stroke="#fff" stroke-opacity=".35"/><text x="72" y="106" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-weight="700" font-size="42" fill="#0b0e13">${ch}</text>${a.icon ? `<clipPath id="c${h}"><rect x="30" y="50" width="84" height="84" rx="22"/></clipPath><image href="${esc(a.icon)}" x="30" y="50" width="84" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${h})"/><rect x="30" y="50" width="84" height="84" rx="22" fill="none" stroke="#fff" stroke-opacity=".35"/>` : ""}</svg>`;
+}
+const statusTag = s => `<span class="status st-${STATUS[s]}"><b aria-hidden="true"></b>${esc(s)}</span>`;
+const extBtn = (href, label, cls, ic) => href ? `<a class="btn ${cls}" href="${esc(href)}" target="_blank" rel="noopener">${ic}${label}${EXT}</a>` : "";
+
+let APPS = [], byId = {}, sorted = [], tagCount = {};
+const state = { q:"", tag:"", status:"", sort:"new", view:"grid" };
+try { Object.assign(state, JSON.parse(localStorage.getItem("appshelf2") || "{}")); } catch(e) {}
+const save = () => { try { const {q, ...rest} = state; localStorage.setItem("appshelf2", JSON.stringify(rest)); } catch(e) {} };
+let homeScroll = 0, firstRoute = true;
+
+function setData(raw){
+  APPS = raw.map(normalize).filter(a => a.title);
+  const seen = {}; APPS.forEach(a => { if (seen[a.id]) a.id += "-" + (++seen[a.id]); else seen[a.id] = 1; });
+  byId = Object.fromEntries(APPS.map(a => [a.id, a]));
+  sorted = [...APPS].sort((a,b) => parseDate(b.date) - parseDate(a.date));
+  tagCount = {}; APPS.forEach(a => a.tags.forEach(t => tagCount[t] = (tagCount[t]||0) + 1));
+  if (state.tag && !tagCount[state.tag]) state.tag = "";
+}
+
+function renderStatic(){
+  $("#siteName").textContent = CONFIG.siteName;
+  $("#h-apps").textContent = CONFIG.owner;
+  $("#bio").textContent = CONFIG.bio;
+  const x = safeUrl(CONFIG.x); $("#navX").href = x || "#"; $("#navX").target = "_blank";
+  const live = APPS.filter(a => a.status === "公開中").length;
+  const oldest = sorted[sorted.length-1];
+  $("#stats").innerHTML = `<li><b>${APPS.length}</b><span>作ったアプリ</span></li><li><b>${live}</b><span>公開中</span></li>` + (oldest && oldest.date ? `<li><b>${parseDate(oldest.date).getFullYear()}</b><span>年から開発</span></li>` : "");
+  const f = sorted.find(a => a.pinned) || sorted[0];
+  $("#feat").innerHTML = f ? `<a class="cov" href="#app-${esc(f.id)}" tabindex="-1" aria-hidden="true">${cover(f)}</a><div class="bd"><span class="lbl">${f.pinned ? "おすすめ" : "最新作"}</span><h2><a href="#app-${esc(f.id)}">${esc(f.title)}</a></h2><div class="meta">${statusTag(f.status)}<time datetime="${esc(f.date)}">${esc(fmt(f.date))}</time></div><p>${esc(f.desc)}</p><div class="acts">${extBtn(f.url,"アプリを開く","pri",icon.ext)}<a class="btn" href="#app-${esc(f.id)}">詳しく見る<span class="sr">：${esc(f.title)}</span></a></div></div>` : `<div class="bd"><h2>まだアプリがありません</h2></div>`;
+  $("#foot").textContent = `© ${new Date().getFullYear()} ${CONFIG.owner}`;
+  const tags = Object.entries(tagCount).sort((a,b) => b[1]-a[1]);
+  $("#chips").innerHTML = [["", APPS.length], ...tags].map(([t,n]) => `<button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${t===state.tag}">${t ? esc(t) : "すべて"}<small>${n}件</small></button>`).join("");
+  /* about */
+  $("#aboutText").textContent = CONFIG.about;
+  $("#links").innerHTML = [x ? {label:"X", url:x, ic:icon.x} : null, ...(CONFIG.links||[]).map(l => ({label:l.label, url:safeUrl(l.url), ic:icon.ext}))].filter(l => l && l.url).map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${l.ic}${esc(l.label)}${EXT}</a>`).join("");
+  $("#cloud").innerHTML = tags.map(([t,n]) => `<a class="tag" href="#apps" data-tag="${esc(t)}">${esc(t)}（${n}）</a>`).join("") || `<p>タグはまだありません。</p>`;
+  $("#tl").innerHTML = sorted.map(a => `<li><time datetime="${esc(a.date)}">${esc(fmt(a.date))}</time><a href="#app-${esc(a.id)}">${esc(a.title)}</a> ${a.status !== "公開中" ? statusTag(a.status) : ""}</li>`).join("");
+}
+
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  let items = sorted.filter(a => (!state.tag || a.tags.includes(state.tag)) && (!state.status || a.status === state.status) &&
+    (!q || [a.title, a.desc, a.detail, ...a.tags, ...a.tech, ...a.platform].join(" ").toLowerCase().includes(q)));
+  if (state.sort === "old") items = items.slice().reverse();
+  if (state.sort === "name") items = items.slice().sort((a,b) => a.title.localeCompare(b.title, "ja"));
+  return items;
+}
+const card = a => `<li class="card">${a.pinned ? `<span class="pin">おすすめ</span>` : ""}<span class="cov">${cover(a)}</span><div class="bd"><h4><a href="#app-${esc(a.id)}">${esc(a.title)}</a></h4><div class="meta">${statusTag(a.status)}<time datetime="${esc(a.date)}">${esc(fmt(a.date))}</time></div><p>${esc(a.desc)}</p>${a.url ? `<a class="btn pri go" href="${esc(a.url)}" target="_blank" rel="noopener">${icon.ext}開く<span class="sr">：${esc(a.title)}（新しいタブ）</span></a>` : ""}</div></li>`;
+
+function renderList(){
+  const items = filtered(), active = state.q.trim() || state.tag || state.status;
+  $("#count").innerHTML = active ? `<b>${APPS.length}件中 ${items.length}件</b>を表示中` : `全<b>${items.length}件</b>のアプリ`;
+  $("#reset").hidden = !active;
+  $("#qclr").hidden = !state.q;
+  $("#shelfMain").className = state.view === "list" ? "list" : "";
+  const isList = state.view === "list";
+  $("#viewBtn").innerHTML = isList ? `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>` : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/></svg>`;
+  $("#viewBtn").setAttribute("aria-label", isList ? "カード表示に切り替え" : "リスト表示に切り替え");
+  $("#viewBtn").title = isList ? "カード表示" : "リスト表示";
+  const nf = (state.status ? 1 : 0) + (state.sort !== "new" ? 1 : 0);
+  $("#ftBadge").hidden = !nf; $("#ftBadge").textContent = nf;
+  $("#ftSr").textContent = nf ? `絞り込みと並べ替え（${nf}件設定中）` : "絞り込みと並べ替え";
+  $("#stOpts").innerHTML = ["","公開中","開発中","公開終了"].map(v => `<button class="chip" type="button" data-st="${v}" aria-pressed="${state.status===v}">${v || "すべて"}</button>`).join("");
+  document.querySelectorAll("#chips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.tag === state.tag));
+  if (!items.length) {
+    $("#list").innerHTML = `<div class="empty"><p>条件に合うアプリが見つかりませんでした。キーワードを短くするか、絞り込みを解除してください。</p><button class="btn" type="button" data-reset>絞り込みを解除</button></div>`;
+    $("#months").innerHTML = ""; return;
+  }
+  let groups;
+  if (state.sort === "name") groups = [{k:"", label:"名前順", items}];
+  else { groups = []; items.forEach(a => { const k = ym(a.date); const g = groups.find(x => x.k === k); g ? g.items.push(a) : groups.push({k, label:ymLabel(k), items:[a]}); }); }
+  $("#list").innerHTML = groups.map(g => `<section class="group" ${g.k ? `id="m-${g.k}"` : ""} aria-labelledby="gh-${g.k||"all"}"><h3 id="gh-${g.k||"all"}">${esc(g.label)}<span>${g.items.length}件</span></h3><ul class="grid">${g.items.map(card).join("")}</ul></section>`).join("");
+  $("#months").innerHTML = state.sort === "name" ? "" : `<h2 id="h-months">公開月で移動</h2><ol>${groups.map(g => `<li><a href="#m-${g.k}" data-jump="m-${g.k}"><span>${esc(g.label)}</span><span>${g.items.length}<span class="sr">件</span></span></a></li>`).join("")}</ol>`;
+}
+
+function renderApp(a){
+  const i = sorted.indexOf(a), newer = sorted[i-1], older = sorted[i+1];
+  const rel = sorted.filter(b => b !== a && b.tags.some(t => a.tags.includes(t))).slice(0,3);
+  const fact = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
+  const shareText = encodeURIComponent(`${a.title}｜${CONFIG.siteName}`);
+  $("#appBody").innerHTML = `<nav class="crumb" aria-label="現在地"><ol><li><a href="#apps">アプリ一覧</a></li><li aria-current="page">${esc(a.title)}</li></ol></nav>
+  <div class="dgrid"><div class="cov">${cover(a)}</div><div class="dhead">
+    <h1 id="h-app" tabindex="-1">${esc(a.title)}</h1>${statusTag(a.status)}
+    <p class="lead">${esc(a.desc)}</p>
+    <div class="acts">${extBtn(a.url,"アプリを開く","pri",icon.ext)}${extBtn(a.post,"Xの紹介投稿","",icon.x)}<button class="btn" type="button" data-copy="${esc(a.url || a.post)}">${icon.link}リンクをコピー</button></div>
+    ${a.status === "公開終了" ? `<p class="msg">このアプリは公開を終了しています。リンク先が開けない場合があります。</p>` : ""}
+    <dl class="facts">${fact("公開日", `<time datetime="${esc(a.date)}">${esc(fmt(a.date))}</time>`)}${fact("タグ", a.tags.map(t => `<a class="tag" href="#apps" data-tag="${esc(t)}">${esc(t)}</a>`).join(""))}${fact("使用技術", a.tech.map(esc).join("、"))}${fact("対応環境", a.platform.map(esc).join("、"))}</dl>
+  </div></div>
+  ${a.detail ? `<div class="body2"><h2>このアプリについて</h2><p>${esc(a.detail)}</p></div>` : ""}
+  <nav class="pn" aria-label="前後のアプリ">${newer ? `<a href="#app-${esc(newer.id)}"><small>← 次に新しいアプリ</small>${esc(newer.title)}</a>` : "<span></span>"}${older ? `<a class="nx" href="#app-${esc(older.id)}"><small>ひとつ前のアプリ →</small>${esc(older.title)}</a>` : ""}</nav>
+  ${rel.length ? `<section class="rel" aria-labelledby="h-rel"><h2 id="h-rel">関連するアプリ</h2><ul class="grid">${rel.map(card).join("")}</ul></section>` : ""}`;
+  document.title = `${a.title}｜${CONFIG.siteName}`;
+}
+
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  const wasHome = !$("#v-apps").hidden;
+  if (wasHome && !firstRoute) homeScroll = window.scrollY;
+  let view = "apps", focus = null;
+  if (h.startsWith("app-") && byId[h.slice(4)]) { view = "app"; renderApp(byId[h.slice(4)]); focus = "#h-app"; }
+  else if (h === "about") { view = "about"; focus = "#h-about"; document.title = `プロフィール｜${CONFIG.siteName}`; }
+  else if (h.startsWith("m-") && document.getElementById(h)) { document.getElementById(h).scrollIntoView(); return; }
+  else if (h === "main") { return; }
+  if (view === "apps") document.title = CONFIG.siteName;
+  $("#v-apps").hidden = view !== "apps"; $("#v-app").hidden = view !== "app"; $("#v-about").hidden = view !== "about";
+  document.querySelectorAll("[data-nav]").forEach(n => { if (n.dataset.nav === (view === "app" ? "apps" : view)) n.setAttribute("aria-current","page"); else n.removeAttribute("aria-current"); });
+  if (firstRoute) { firstRoute = false; return; }
+  if (view === "apps") { window.scrollTo(0, homeScroll); $("#h-apps").focus({preventScroll:true}); }
+  else { window.scrollTo(0, 0); $(focus).focus({preventScroll:true}); }
+}
+
+let toastT;
+function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2200); }
+
+function boot(raw, note){
+  setData(raw);
+  const n = $("#note");
+  if (note) { n.innerHTML = note; n.hidden = false; } else n.hidden = true;
+  $("#q").value = state.q; $("#sort").value = state.sort;
+  renderStatic(); renderList(); route();
+}
+
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderList(); });
+$("#qclr").addEventListener("click", () => { state.q = ""; $("#q").value = ""; renderList(); $("#q").focus(); });
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; save(); renderList(); });
+const panelOpen = o => { $("#panel").hidden = !o; $("#ftBtn").setAttribute("aria-expanded", o); };
+$("#ftBtn").addEventListener("click", () => panelOpen($("#panel").hidden));
+window.addEventListener("hashchange", route);
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$("#v-apps").hidden) { e.preventDefault(); $("#q").focus(); }
+  if (e.key === "Escape" && !$("#panel").hidden) { panelOpen(false); $("#ftBtn").focus(); return; }
+  if (e.key === "Escape" && document.activeElement === $("#q") && state.q) { state.q = ""; $("#q").value = ""; renderList(); }
+});
+document.addEventListener("click", e => {
+  if (e.target.closest("#viewBtn")) { state.view = state.view === "list" ? "grid" : "list"; save(); renderList(); $("#viewBtn").focus(); return; }
+  const st = e.target.closest("[data-st]"); if (st) { state.status = st.dataset.st; save(); renderList(); $(`[data-st="${state.status}"]`).focus(); return; }
+  if (!$("#panel").hidden && !e.target.closest("#panel,#ftBtn")) panelOpen(false);
+  const t = e.target.closest("[data-tag]");
+  if (t) { e.preventDefault(); state.tag = t.dataset.tag; save(); const away = $("#v-apps").hidden; if (away) { homeScroll = 0; location.hash = "apps"; } renderList(); if (away) $(".tools").scrollIntoView({block:"start"}); return; }
+  if (e.target.closest("[data-reset]") || e.target.id === "reset") { state.q = ""; state.tag = ""; state.status = ""; $("#q").value = ""; save(); renderList(); $("#q").focus(); return; }
+  const j = e.target.closest("[data-jump]"); if (j) { e.preventDefault(); const el = document.getElementById(j.dataset.jump); if (el) { el.scrollIntoView(); el.querySelector("h3").setAttribute("tabindex","-1"); el.querySelector("h3").focus({preventScroll:true}); } return; }
+  const c = e.target.closest("[data-copy]");
+  if (c) { const url = c.dataset.copy || location.href; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast("リンクをコピーしました"), () => toast("コピーできませんでした：" + url)); return; }
+  if (e.target.id === "toTop") { e.preventDefault(); window.scrollTo(0,0); $("#main").focus({preventScroll:true}); }
+});
+
+const sampleNote = `<strong>表示中のアプリはサンプルです。</strong>スプレッドシートをつなぐと、あなたのアプリ一覧に切り替わります。`;
+if (CONFIG.sheetCsvUrl) {
+  $("#count").textContent = "アプリ一覧を読み込み中…";
+  const timer = new AbortController(); const to = setTimeout(() => timer.abort(), 10000);
+  fetch(CONFIG.sheetCsvUrl, {signal:timer.signal}).then(r => { if (!r.ok) throw 0; return r.text(); })
+    .then(t => { clearTimeout(to); const rows = fromCSV(t); boot(rows, rows.length ? "" : `<strong>スプレッドシートにアプリがまだありません。</strong>1行目の見出しと「アプリ名」の列を確認してください。`); })
+    .catch(() => { clearTimeout(to); boot([], `<strong>アプリ一覧を読み込めませんでした。</strong>時間をおいて再読み込みしてください。`); });
+} else boot(SAMPLE_APPS, sampleNote);
+}
+</script>
+</body>
+</html>
